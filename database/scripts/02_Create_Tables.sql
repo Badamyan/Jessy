@@ -1,43 +1,26 @@
 
-/*
-==================================================
-PROJECT: JESSY - ONLINE PET SHOP
-FILE: 02_Create_Tables.sql
-DBMS: Microsoft SQL Server
-==================================================
-*/
-
 USE JessyPetShop;
 GO
 
-/* ================================================
-   1. USERS
-   Stores customer and administrator accounts.
-================================================ */
 
+-- 1. USERS
 CREATE TABLE Users (
     UserID INT IDENTITY(1,1) PRIMARY KEY,
     FirstName NVARCHAR(50) NOT NULL,
     LastName NVARCHAR(50) NOT NULL,
-    Email NVARCHAR(255) NOT NULL,
+    Email NVARCHAR(255) NOT NULL UNIQUE,
     PasswordHash NVARCHAR(255) NOT NULL,
     Phone NVARCHAR(20),
     UserRole NVARCHAR(20) NOT NULL DEFAULT 'Customer',
     IsActive BIT NOT NULL DEFAULT 1,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT UQ_Users_Email UNIQUE (Email),
-
-    CONSTRAINT CK_Users_Role
-        CHECK (UserRole IN ('Customer', 'Admin'))
+    CHECK (UserRole IN ('Customer', 'Admin'))
 );
 GO
 
-/* ================================================
-   2. ADDRESSES
-   One user can have multiple delivery addresses.
-================================================ */
 
+-- 2. ADDRESSES
 CREATE TABLE Addresses (
     AddressID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL,
@@ -49,105 +32,61 @@ CREATE TABLE Addresses (
     PostalCode NVARCHAR(20),
     IsDefault BIT NOT NULL DEFAULT 0,
 
-    CONSTRAINT FK_Addresses_Users
-        FOREIGN KEY (UserID)
-        REFERENCES Users(UserID)
-        ON DELETE CASCADE
+    FOREIGN KEY (UserID) REFERENCES Users(UserID)
 );
 GO
 
-/* ================================================
-   3. CATEGORIES
-   Supports parent and subcategories.
-================================================ */
 
+-- 3. CATEGORIES
 CREATE TABLE Categories (
     CategoryID INT IDENTITY(1,1) PRIMARY KEY,
-    ParentCategoryID INT NULL,
+    ParentCategoryID INT,
     CategoryName NVARCHAR(100) NOT NULL,
-    Slug NVARCHAR(120) NOT NULL,
+    Slug NVARCHAR(120) NOT NULL UNIQUE,
     Description NVARCHAR(500),
     IsActive BIT NOT NULL DEFAULT 1,
 
-    CONSTRAINT UQ_Categories_Slug UNIQUE (Slug),
-
-    CONSTRAINT FK_Categories_Parent
-        FOREIGN KEY (ParentCategoryID)
-        REFERENCES Categories(CategoryID)
+    FOREIGN KEY (ParentCategoryID) REFERENCES Categories(CategoryID)
 );
 GO
 
-/* ================================================
-   4. PRODUCTS
-   Stores all products available in Jessy.
-================================================ */
 
+-- 4. PRODUCTS
 CREATE TABLE Products (
     ProductID INT IDENTITY(1,1) PRIMARY KEY,
     ProductName NVARCHAR(150) NOT NULL,
-    Slug NVARCHAR(180) NOT NULL,
-    SKU NVARCHAR(50) NOT NULL,
+    Slug NVARCHAR(180) NOT NULL UNIQUE,
+    SKU NVARCHAR(50) NOT NULL UNIQUE,
     Description NVARCHAR(MAX),
     PetType NVARCHAR(20) NOT NULL,
     Price DECIMAL(10,2) NOT NULL,
-    DiscountPrice DECIMAL(10,2) NULL,
+    DiscountPrice DECIMAL(10,2),
     StockQuantity INT NOT NULL DEFAULT 0,
     IsActive BIT NOT NULL DEFAULT 1,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT UQ_Products_Slug UNIQUE (Slug),
-    CONSTRAINT UQ_Products_SKU UNIQUE (SKU),
-
-    CONSTRAINT CK_Products_PetType
-        CHECK (PetType IN ('Dog', 'Cat', 'Both')),
-
-    CONSTRAINT CK_Products_Price
-        CHECK (Price >= 0),
-
-    CONSTRAINT CK_Products_Discount
-        CHECK (
-            DiscountPrice IS NULL
-            OR (
-                DiscountPrice >= 0
-                AND DiscountPrice < Price
-            )
-        ),
-
-    CONSTRAINT CK_Products_Stock
-        CHECK (StockQuantity >= 0)
+    CHECK (PetType IN ('Dog', 'Cat', 'Both')),
+    CHECK (Price >= 0),
+    CHECK (DiscountPrice IS NULL OR (DiscountPrice >= 0 AND DiscountPrice < Price)),
+    CHECK (StockQuantity >= 0)
 );
 GO
 
-/* ================================================
-   5. PRODUCT_CATEGORIES
-   Many-to-many relationship between products
-   and categories.
-================================================ */
 
+-- 5. PRODUCT CATEGORIES
 CREATE TABLE ProductCategories (
     ProductID INT NOT NULL,
     CategoryID INT NOT NULL,
 
-    CONSTRAINT PK_ProductCategories
-        PRIMARY KEY (ProductID, CategoryID),
+    PRIMARY KEY (ProductID, CategoryID),
 
-    CONSTRAINT FK_ProductCategories_Products
-        FOREIGN KEY (ProductID)
-        REFERENCES Products(ProductID)
-        ON DELETE CASCADE,
-
-    CONSTRAINT FK_ProductCategories_Categories
-        FOREIGN KEY (CategoryID)
-        REFERENCES Categories(CategoryID)
-        ON DELETE CASCADE
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+    FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
 );
 GO
 
-/* ================================================
-   6. PRODUCT_IMAGES
-   One product can have multiple images.
-================================================ */
 
+-- 6. PRODUCT IMAGES
 CREATE TABLE ProductImages (
     ImageID INT IDENTITY(1,1) PRIMARY KEY,
     ProductID INT NOT NULL,
@@ -155,126 +94,72 @@ CREATE TABLE ProductImages (
     IsMainImage BIT NOT NULL DEFAULT 0,
     DisplayOrder INT NOT NULL DEFAULT 0,
 
-    CONSTRAINT FK_ProductImages_Products
-        FOREIGN KEY (ProductID)
-        REFERENCES Products(ProductID)
-        ON DELETE CASCADE
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+    CHECK (DisplayOrder >= 0)
 );
 GO
 
--- Only one main image per product
-CREATE UNIQUE INDEX UX_ProductImages_Main
-ON ProductImages(ProductID)
-WHERE IsMainImage = 1;
-GO
 
-
-
-
-/* ================================================
-   7. CARTS
-================================================ */
-
+-- 7. CARTS
 CREATE TABLE Carts (
     CartID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL,
     CartStatus NVARCHAR(20) NOT NULL DEFAULT 'Active',
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_Carts_Users
-        FOREIGN KEY (UserID)
-        REFERENCES Users(UserID)
-        ON DELETE CASCADE,
-
-    CONSTRAINT CK_Carts_Status
-        CHECK (CartStatus IN ('Active', 'Converted', 'Abandoned'))
+    FOREIGN KEY (UserID) REFERENCES Users(UserID),
+    CHECK (CartStatus IN ('Active', 'Converted', 'Abandoned'))
 );
 GO
 
-CREATE UNIQUE INDEX UX_Carts_ActiveUser
-ON Carts(UserID)
-WHERE CartStatus = 'Active';
-GO
 
-/* ================================================
-   8. CART_ITEMS
-================================================ */
-
+-- 8. CART ITEMS
 CREATE TABLE CartItems (
     CartItemID INT IDENTITY(1,1) PRIMARY KEY,
     CartID INT NOT NULL,
     ProductID INT NOT NULL,
     Quantity INT NOT NULL DEFAULT 1,
 
-    CONSTRAINT FK_CartItems_Carts
-        FOREIGN KEY (CartID)
-        REFERENCES Carts(CartID)
-        ON DELETE CASCADE,
-
-    CONSTRAINT FK_CartItems_Products
-        FOREIGN KEY (ProductID)
-        REFERENCES Products(ProductID),
-
-    CONSTRAINT UQ_CartItems_Product
-        UNIQUE (CartID, ProductID),
-
-    CONSTRAINT CK_CartItems_Quantity
-        CHECK (Quantity > 0)
+    FOREIGN KEY (CartID) REFERENCES Carts(CartID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+    UNIQUE (CartID, ProductID),
+    CHECK (Quantity > 0)
 );
 GO
 
-/* ================================================
-   9. WISHLISTS
-================================================ */
 
+-- 9. WISHLISTS
 CREATE TABLE Wishlists (
     WishlistID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL UNIQUE,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_Wishlists_Users
-        FOREIGN KEY (UserID)
-        REFERENCES Users(UserID)
-        ON DELETE CASCADE
+    FOREIGN KEY (UserID) REFERENCES Users(UserID)
 );
 GO
 
-/* ================================================
-   10. WISHLIST_ITEMS
-================================================ */
 
+-- 10. WISHLIST ITEMS
 CREATE TABLE WishlistItems (
     WishlistItemID INT IDENTITY(1,1) PRIMARY KEY,
     WishlistID INT NOT NULL,
     ProductID INT NOT NULL,
-    AddedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    AddedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_WishlistItems_Wishlists
-        FOREIGN KEY (WishlistID)
-        REFERENCES Wishlists(WishlistID)
-        ON DELETE CASCADE,
-
-    CONSTRAINT FK_WishlistItems_Products
-        FOREIGN KEY (ProductID)
-        REFERENCES Products(ProductID),
-
-    CONSTRAINT UQ_WishlistItems_Product
-        UNIQUE (WishlistID, ProductID)
+    FOREIGN KEY (WishlistID) REFERENCES Wishlists(WishlistID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+    UNIQUE (WishlistID, ProductID)
 );
 GO
 
-/* ================================================
-   11. ORDERS
-================================================ */
 
+-- 11. ORDERS
 CREATE TABLE Orders (
     OrderID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL,
-    ShippingAddressID INT NULL,
-
+    ShippingAddressID INT,
     OrderStatus NVARCHAR(25) NOT NULL DEFAULT 'Pending',
 
-    -- Address snapshot
     ShippingCountry NVARCHAR(100) NOT NULL,
     ShippingCity NVARCHAR(100) NOT NULL,
     ShippingStreet NVARCHAR(150) NOT NULL,
@@ -287,94 +172,59 @@ CREATE TABLE Orders (
     DiscountAmount DECIMAL(10,2) NOT NULL DEFAULT 0,
     TotalAmount DECIMAL(10,2) NOT NULL,
 
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_Orders_Users
-        FOREIGN KEY (UserID)
-        REFERENCES Users(UserID),
+    FOREIGN KEY (UserID) REFERENCES Users(UserID),
+    FOREIGN KEY (ShippingAddressID) REFERENCES Addresses(AddressID),
 
-    CONSTRAINT FK_Orders_Addresses
-        FOREIGN KEY (ShippingAddressID)
-        REFERENCES Addresses(AddressID)
-        ON DELETE SET NULL,
-
-    CONSTRAINT CK_Orders_Status
-        CHECK (
-            OrderStatus IN (
-                'Pending', 'Confirmed', 'Processing',
-                'Shipped', 'Delivered', 'Cancelled'
-            )
-        ),
-
-    CONSTRAINT CK_Orders_Amounts
-        CHECK (
-            Subtotal >= 0
-            AND ShippingFee >= 0
-            AND DiscountAmount >= 0
-            AND DiscountAmount <= Subtotal
-            AND TotalAmount = Subtotal + ShippingFee - DiscountAmount
-        )
+    CHECK (OrderStatus IN (
+        'Pending', 'Confirmed', 'Processing',
+        'Shipped', 'Delivered', 'Cancelled'
+    )),
+    CHECK (Subtotal >= 0),
+    CHECK (ShippingFee >= 0),
+    CHECK (DiscountAmount >= 0 AND DiscountAmount <= Subtotal),
+    CHECK (TotalAmount = Subtotal + ShippingFee - DiscountAmount)
 );
 GO
 
-/* ================================================
-   12. ORDER_ITEMS
-================================================ */
 
+-- 12. ORDER ITEMS
 CREATE TABLE OrderItems (
     OrderItemID INT IDENTITY(1,1) PRIMARY KEY,
     OrderID INT NOT NULL,
-    ProductID INT NULL,
-
+    ProductID INT,
     ProductName NVARCHAR(150) NOT NULL,
     SKU NVARCHAR(50) NOT NULL,
-
     Quantity INT NOT NULL,
     UnitPrice DECIMAL(10,2) NOT NULL,
 
-    LineTotal AS (Quantity * UnitPrice) PERSISTED,
+    LineTotal AS (Quantity * UnitPrice),
 
-    CONSTRAINT FK_OrderItems_Orders
-        FOREIGN KEY (OrderID)
-        REFERENCES Orders(OrderID)
-        ON DELETE CASCADE,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
 
-    CONSTRAINT FK_OrderItems_Products
-        FOREIGN KEY (ProductID)
-        REFERENCES Products(ProductID)
-        ON DELETE SET NULL,
-
-    CONSTRAINT CK_OrderItems_Quantity
-        CHECK (Quantity > 0),
-
-    CONSTRAINT CK_OrderItems_Price
-        CHECK (UnitPrice >= 0)
+    CHECK (Quantity > 0),
+    CHECK (UnitPrice >= 0)
 );
 GO
 
-/* ================================================
-   13. ORDER_STATUS_HISTORY
-================================================ */
 
+-- 13. ORDER STATUS HISTORY
 CREATE TABLE OrderStatusHistory (
     HistoryID INT IDENTITY(1,1) PRIMARY KEY,
     OrderID INT NOT NULL,
-    PreviousStatus NVARCHAR(25) NULL,
+    PreviousStatus NVARCHAR(25),
     NewStatus NVARCHAR(25) NOT NULL,
-    ChangedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    ChangedAt DATETIME NOT NULL DEFAULT GETDATE(),
     Note NVARCHAR(500),
 
-    CONSTRAINT FK_OrderStatusHistory_Orders
-        FOREIGN KEY (OrderID)
-        REFERENCES Orders(OrderID)
-        ON DELETE CASCADE
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID)
 );
 GO
 
-/* ================================================
-   14. PAYMENTS
-================================================ */
 
+-- 14. PAYMENTS
 CREATE TABLE Payments (
     PaymentID INT IDENTITY(1,1) PRIMARY KEY,
     OrderID INT NOT NULL,
@@ -382,59 +232,39 @@ CREATE TABLE Payments (
     PaymentStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending',
     Amount DECIMAL(10,2) NOT NULL,
     TransactionReference NVARCHAR(255),
-    PaidAt DATETIME2 NULL,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    PaidAt DATETIME,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_Payments_Orders
-        FOREIGN KEY (OrderID)
-        REFERENCES Orders(OrderID),
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
 
-    CONSTRAINT CK_Payments_Method
-        CHECK (
-            PaymentMethod IN ('Card', 'PayPal', 'CashOnDelivery')
-        ),
-
-    CONSTRAINT CK_Payments_Status
-        CHECK (
-            PaymentStatus IN ('Pending', 'Completed', 'Failed', 'Refunded')
-        ),
-
-    CONSTRAINT CK_Payments_Amount
-        CHECK (Amount >= 0)
+    CHECK (PaymentMethod IN ('Card', 'PayPal', 'CashOnDelivery')),
+    CHECK (PaymentStatus IN ('Pending', 'Completed', 'Failed', 'Refunded')),
+    CHECK (Amount >= 0)
 );
 GO
 
-/* ================================================
-   15. SHIPMENTS
-================================================ */
 
+-- 15. SHIPMENTS
 CREATE TABLE Shipments (
     ShipmentID INT IDENTITY(1,1) PRIMARY KEY,
     OrderID INT NOT NULL UNIQUE,
     Carrier NVARCHAR(100),
     TrackingNumber NVARCHAR(100),
     ShipmentStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending',
-    ShippedAt DATETIME2 NULL,
-    DeliveredAt DATETIME2 NULL,
+    ShippedAt DATETIME,
+    DeliveredAt DATETIME,
 
-    CONSTRAINT FK_Shipments_Orders
-        FOREIGN KEY (OrderID)
-        REFERENCES Orders(OrderID),
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
 
-    CONSTRAINT CK_Shipments_Status
-        CHECK (
-            ShipmentStatus IN (
-                'Pending', 'Preparing', 'InTransit',
-                'Delivered', 'Returned'
-            )
-        )
+    CHECK (ShipmentStatus IN (
+        'Pending', 'Preparing', 'InTransit',
+        'Delivered', 'Returned'
+    ))
 );
 GO
 
-/* ================================================
-   16. REVIEWS
-================================================ */
 
+-- 16. REVIEWS
 CREATE TABLE Reviews (
     ReviewID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL,
@@ -442,49 +272,16 @@ CREATE TABLE Reviews (
     Rating TINYINT NOT NULL,
     Comment NVARCHAR(1000),
     IsApproved BIT NOT NULL DEFAULT 0,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_Reviews_Users
-        FOREIGN KEY (UserID)
-        REFERENCES Users(UserID),
+    FOREIGN KEY (UserID) REFERENCES Users(UserID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
 
-    CONSTRAINT FK_Reviews_Products
-        FOREIGN KEY (ProductID)
-        REFERENCES Products(ProductID),
-
-    CONSTRAINT UQ_Reviews_UserProduct
-        UNIQUE (UserID, ProductID),
-
-    CONSTRAINT CK_Reviews_Rating
-        CHECK (Rating BETWEEN 1 AND 5)
+    UNIQUE (UserID, ProductID),
+    CHECK (Rating BETWEEN 1 AND 5)
 );
 GO
 
-/* ================================================
-   INDEXES
-================================================ */
 
-CREATE INDEX IX_Products_Name
-ON Products(ProductName);
-
-CREATE INDEX IX_Products_PetType
-ON Products(PetType);
-
-CREATE INDEX IX_Orders_UserID
-ON Orders(UserID);
-
-CREATE INDEX IX_Orders_CreatedAt
-ON Orders(CreatedAt);
-
-CREATE INDEX IX_OrderItems_OrderID
-ON OrderItems(OrderID);
-
-CREATE INDEX IX_Reviews_ProductID
-ON Reviews(ProductID);
-
-CREATE INDEX IX_Addresses_UserID
-ON Addresses(UserID);
-GO
-
-PRINT 'Jessy database tables created successfully!';
+PRINT 'All 16 tables created successfully!';
 GO
