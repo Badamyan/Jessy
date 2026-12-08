@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wishlist | Jessy Pet Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a class="menu-button" href="#"><img src="assets/icons/menu.svg" alt="">Menu</a>
+            <a class="logo" href="index.html">Jessy</a>
+            <nav class="nav"><a href="#">Shop</a><a href="categories.html">Categories</a><a href="#">Products</a><a
+                    href="wishlist.html">Wishlist</a><a href="#">Cart</a><a href="#">Checkout</a><a
+                    href="#">Account</a><a href="#">Orders</a></nav>
+            <div class="theme-toggle"><img src="assets/icons/sun.svg" alt="Light mode"><img src="assets/icons/moon.svg"
+                    alt="Dark mode"></div>
+            <div class="search"><img src="assets/icons/search.svg" alt=""><input type="text"
+                    placeholder="Search products"></div>
+            <a class="cart-link" href="#">Cart (2)</a>
+        </div>
+    </header>
+
+    <main class="wishlist-page">
+        <div class="container">
+            <p class="breadcrumb"><a href="index.html">Home</a> / Wishlist</p>
+            <p class="eyebrow">3 saved items</p>
+            <h1 class="page-title">Your wishlist</h1>
+            <p class="page-sub"><span class="sub-desktop">Keep products here until you are ready to add them to your
+                    cart.</span><span class="sub-mobile">Saved for later.</span></p>
+
+            <!-- Saved products -->
+            <div class="wish-grid">
+                <article class="wish-card">
+                    <div class="wish-image"><img src="assets/images/home-featured-cloud-nest-pet-bed-image.jpg"
+                            alt="Cloud Nest Pet Bed"><span class="caption">Cloud Nest Pet Bed image</span></div>
+                    <div class="wish-body">
+                        <p class="product-category">Beds &amp; Comfort</p>
+                        <h3 class="wish-name">Cloud Nest Pet Bed</h3>
+                        <p class="wish-stock">In stock</p>
+                        <p class="wish-price">$58.00</p>
+                        <a class="button button-block" href="#">Add to cart</a><a class="remove-link"
+                            href="#">Remove</a>
+                    </div>
+                </article>
+                <article class="wish-card">
+                    <div class="wish-image"><img src="assets/images/home-featured-felt-mouse-trio-image.jpg"
+                            alt="Felt Mouse Trio"><span class="caption">Felt Mouse Trio image</span></div>
+                    <div class="wish-body">
+                        <p class="product-category">Cat Toys</p>
+                        <h3 class="wish-name">Felt Mouse Trio</h3>
+                        <p class="wish-stock">In stock</p>
+                        <p class="wish-price">$12.00</p>
+                        <a class="button button-block" href="#">Add to cart</a><a class="remove-link"
+                            href="#">Remove</a>
+                    </div>
+                </article>
+                <article class="wish-card">
+                    <div class="wish-image"><img src="assets/images/home-featured-soft-grip-walking-lead-image.jpg"
+                            alt="Soft-Grip Walking Lead"><span class="caption">Soft-Grip Walking Lead image</span></div>
+                    <div class="wish-body">
+                        <p class="product-category">Walking</p>
+                        <h3 class="wish-name">Soft-Grip Walking Lead</h3>
+                        <p class="wish-stock">Only 3 left</p>
+                        <p class="wish-price">$24.00</p>
+                        <a class="button button-block" href="#">Add to cart</a><a class="remove-link"
+                            href="#">Remove</a>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Buttons under the products -->
+            <div class="wish-actions">
+                <a class="button" href="#">Add all in-stock items to cart</a>
+                <a class="button button-outline" href="categories.html">Continue shopping</a>
+            </div>
+
+            <!-- Empty state -->
+            <section class="empty-state">
+                <span class="empty-icon"><img src="assets/icons/empty-package.svg" alt=""></span>
+                <p class="empty-label">Alternate state</p>
+                <h2>Your wishlist is empty</h2>
+                <p class="empty-text">Products you save will appear here for later.</p>
+                <a class="button button-outline" href="categories.html">Browse products</a>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-logo">Jessy</p>
+            <p class="footer-links"><a href="#">Shop</a> · <a href="categories.html">Categories</a> · <a
+                    href="#">Products</a> · <a href="wishlist.html">Wishlist</a> · <a href="#">Cart</a> · <a
+                    href="#">Checkout</a> · <a href="#">Account</a> · <a href="#">Orders</a> · <a href="#">Help</a></p>
+            <p class="footer-copy">© 2026 Jessy Pet Shop · <a href="#">Privacy</a> · <a href="#">Terms</a></p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

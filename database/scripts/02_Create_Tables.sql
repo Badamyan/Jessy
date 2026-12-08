@@ -163,11 +163,9 @@ CREATE TABLE OrderStatusHistory (
     PreviousStatus NVARCHAR(20),
     NewStatus NVARCHAR(20) NOT NULL,
     ChangedAt DATETIME NOT NULL DEFAULT GETDATE(),
-
     FOREIGN KEY (OrderID) REFERENCES Orders(OrderID)
 );
 GO
-
 -- 14. PAYMENTS
 CREATE TABLE Payments (
     PaymentID INT IDENTITY(1,1) PRIMARY KEY,
@@ -175,30 +173,22 @@ CREATE TABLE Payments (
     PaymentMethod NVARCHAR(30) NOT NULL,
     PaymentStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending',
     Amount DECIMAL(10,2) NOT NULL,
-
     FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
-
     CHECK (PaymentMethod IN ('Card', 'PayPal', 'CashOnDelivery')),
     CHECK (PaymentStatus IN ('Pending', 'Completed', 'Failed')),
     CHECK (Amount >= 0)
 );
 GO
-
 -- 15. SHIPMENTS
 CREATE TABLE Shipments (
     ShipmentID INT IDENTITY(1,1) PRIMARY KEY,
     OrderID INT NOT NULL UNIQUE,
     TrackingNumber NVARCHAR(100),
     ShipmentStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending',
-
     FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
-
-    CHECK (ShipmentStatus IN (
-        'Pending', 'Preparing', 'InTransit', 'Delivered'
-    ))
+    CHECK (ShipmentStatus IN ('Pending', 'Preparing', 'InTransit', 'Delivered'))
 );
 GO
-
 -- 16. REVIEWS
 CREATE TABLE Reviews (
     ReviewID INT IDENTITY(1,1) PRIMARY KEY,
@@ -206,10 +196,8 @@ CREATE TABLE Reviews (
     ProductID INT NOT NULL,
     Rating INT NOT NULL,
     Comment NVARCHAR(1000),
-
     FOREIGN KEY (UserID) REFERENCES Users(UserID),
     FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
-
     UNIQUE (UserID, ProductID),
     CHECK (Rating BETWEEN 1 AND 5)
 );
